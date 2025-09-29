@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Цветочный магазин - Демо</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #fafafa;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+        .nav a:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        .cart-button {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cart-button:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .cart-count {
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+        .mobile-menu-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .cart-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-modal.active {
+            display: flex;
+        }
+
+        .cart-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .cart-header {
+            padding: 2rem;
+            border-bottom: 1px solid #ecf0f1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #7f8c8d;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close-cart:hover {
+            background: #f8f9fa;
+            color: #2c3e50;
+        }
+
+        .cart-items {
+            padding: 1rem 2rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #ecf0f1;
+            align-items: center;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-item-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .cart-item-price {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quantity-btn {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .quantity-btn:hover {
+            background: #e9ecef;
+        }
+
+        .quantity-input {
+            width: 50px;
+            text-align: center;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 0.3rem;
+            font-weight: 600;
+        }
+
+        .remove-item {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 0.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .remove-item:hover {
+            background: #c0392b;
+        }
+
+        .cart-footer {
+            padding: 2rem;
+            border-top: 1px solid #ecf0f1;
+            background: #f8f9fa;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #7f8c8d;
+        }
+
+        .empty-cart h3 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            color: #667eea;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .features {
+            padding: 4rem 0;
+            background: white;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            text-align: center;
+            padding: 2rem;
+            border-radius: 15px;
+            background: #f8f9fa;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .feature-description {
+            color: #7f8c8d;
+            line-height: 1.6;
+        }
+
+        .catalog {
+            padding: 4rem 0;
+            background: #f8f9fa;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 3rem;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .product-content {
+            padding: 1.5rem;
+        }
+
+        .product-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+
+        .product-description {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .product-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #e74c3c;
+            margin-bottom: 1rem;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-to-cart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 3rem 0 1rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            color: #ecf0f1;
+            font-size: 1.2rem;
+        }
+
+        .footer-section p, .footer-section li {
+            margin-bottom: 0.5rem;
+            color: #bdc3c7;
+            line-height: 1.6;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #34495e;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            text-align: center;
+            color: #95a5a6;
+        }
+
+        .about {
+            padding: 4rem 0;
+            background: white;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        .about-text {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 2rem;
+        }
+
+        .about-text p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #7f8c8d;
+            margin-bottom: 1.5rem;
+        }
+
+        .about-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        .about-features {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .about-feature {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .about-feature:hover {
+            transform: translateY(-5px);
+        }
+
+        .about-feature .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .about-feature h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .about-feature p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .contact {
+            padding: 4rem 0;
+            background: #f8f9fa;
+        }
+
+        .contact-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+
+        .contact-info {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .contact-info h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            color: #7f8c8d;
+        }
+
+        .contact-icon {
+            font-size: 1.2rem;
+        }
+
+        .contact-form {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .contact-form h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .submit-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Мобильные стили */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+
+            .header-content {
+                flex-wrap: nowrap;
+                gap: 1rem;
+                align-items: center;
+            }
+
+            .logo {
+                font-size: 1.5rem;
+                flex: 1;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+                order: 2;
+            }
+
+            .nav {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                flex-direction: column;
+                padding: 1rem;
+                border-radius: 0 0 15px 15px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+                display: none;
+                z-index: 1000;
+            }
+
+            .nav.active {
+                display: flex;
+            }
+
+            .nav a {
+                padding: 1rem;
+                font-size: 1rem;
+                text-align: center;
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+                transition: background-color 0.3s ease;
+            }
+
+            .nav a:last-child {
+                border-bottom: none;
+            }
+
+            .nav a:hover {
+                background: rgba(255,255,255,0.1);
+            }
+
+            .cart-button {
+                order: 3;
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .hero {
+                padding: 3rem 0;
+            }
+
+            .hero h1 {
+                font-size: 2.2rem;
+                margin-bottom: 1rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+                margin-bottom: 2rem;
+            }
+
+            .cta-button {
+                padding: 0.8rem 1.5rem;
+                font-size: 1rem;
+            }
+
+            .features {
+                padding: 3rem 0;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .feature-card {
+                padding: 1.5rem;
+            }
+
+            .feature-icon {
+                font-size: 2.5rem;
+            }
+
+            .catalog {
+                padding: 3rem 0;
+            }
+
+            .section-title {
+                font-size: 2rem;
+                margin-bottom: 2rem;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .product-card {
+                margin-bottom: 1rem;
+            }
+
+            .product-content {
+                padding: 1rem;
+            }
+
+            .product-name {
+                font-size: 1rem;
+            }
+
+            .product-price {
+                font-size: 1.2rem;
+            }
+
+            .add-to-cart {
+                padding: 0.7rem;
+                font-size: 0.9rem;
+            }
+
+            .about {
+                padding: 3rem 0;
+            }
+
+            .about-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .about-text {
+                padding: 1.5rem;
+            }
+
+            .about-text p {
+                font-size: 1rem;
+            }
+
+            .about-features {
+                gap: 1rem;
+            }
+
+            .about-feature {
+                padding: 1rem;
+            }
+
+            .contact {
+                padding: 3rem 0;
+            }
+
+            .contact-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .contact-info,
+            .contact-form {
+                padding: 1.5rem;
+            }
+
+            .contact-item {
+                font-size: 0.9rem;
+            }
+
+            .form-group input,
+            .form-group textarea {
+                padding: 0.7rem;
+                font-size: 0.9rem;
+            }
+
+            .submit-button {
+                padding: 0.8rem;
+                font-size: 1rem;
+            }
+
+            .footer {
+                padding: 2rem 0 1rem;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                text-align: center;
+            }
+
+            .footer-section h3 {
+                font-size: 1.1rem;
+            }
+
+            .footer-section p,
+            .footer-section li {
+                font-size: 0.9rem;
+            }
+
+            /* Мобильная корзина */
+            .cart-content {
+                width: 95%;
+                max-height: 90vh;
+                margin: 1rem;
+            }
+
+            .cart-header {
+                padding: 1.5rem;
+            }
+
+            .cart-title {
+                font-size: 1.3rem;
+            }
+
+            .cart-items {
+                padding: 1rem;
+                max-height: 50vh;
+            }
+
+            .cart-item {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .cart-item-image {
+                width: 100px;
+                height: 100px;
+            }
+
+            .cart-item-controls {
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            .quantity-btn {
+                width: 35px;
+                height: 35px;
+            }
+
+            .quantity-input {
+                width: 60px;
+            }
+
+            .remove-item {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+
+            .cart-footer {
+                padding: 1.5rem;
+            }
+
+            .cart-total {
+                font-size: 1.1rem;
+            }
+
+            .checkout-btn {
+                padding: 0.8rem;
+                font-size: 1rem;
+            }
+        }
+
+        /* Очень маленькие экраны */
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 10px;
+            }
+
+            .logo {
+                font-size: 1.3rem;
+            }
+
+            .hero h1 {
+                font-size: 1.8rem;
+                line-height: 1.2;
+            }
+
+            .hero p {
+                font-size: 0.9rem;
+            }
+
+            .cta-button {
+                padding: 0.7rem 1.2rem;
+                font-size: 0.9rem;
+            }
+
+            .section-title {
+                font-size: 1.8rem;
+            }
+
+            .feature-card,
+            .about-feature {
+                padding: 1rem;
+            }
+
+            .feature-icon {
+                font-size: 2rem;
+            }
+
+            .product-content {
+                padding: 0.8rem;
+            }
+
+            .product-name {
+                font-size: 0.9rem;
+            }
+
+            .product-price {
+                font-size: 1.1rem;
+            }
+
+            .add-to-cart {
+                padding: 0.6rem;
+                font-size: 0.8rem;
+            }
+
+            .contact-info,
+            .contact-form {
+                padding: 1rem;
+            }
+
+            .contact-item {
+                font-size: 0.8rem;
+            }
+
+            .form-group input,
+            .form-group textarea {
+                padding: 0.6rem;
+                font-size: 0.8rem;
+            }
+
+            .submit-button {
+                padding: 0.7rem;
+                font-size: 0.9rem;
+            }
+
+            .cart-content {
+                width: 98%;
+                margin: 0.5rem;
+            }
+
+            .cart-header {
+                padding: 1rem;
+            }
+
+            .cart-title {
+                font-size: 1.2rem;
+            }
+
+            .cart-items {
+                padding: 0.5rem;
+            }
+
+            .cart-item {
+                padding: 0.8rem 0;
+            }
+
+            .cart-item-image {
+                width: 80px;
+                height: 80px;
+            }
+
+            .cart-item-name {
+                font-size: 0.9rem;
+            }
+
+            .cart-item-price {
+                font-size: 0.9rem;
+            }
+
+            .quantity-btn {
+                width: 30px;
+                height: 30px;
+                font-size: 0.8rem;
+            }
+
+            .quantity-input {
+                width: 50px;
+                font-size: 0.8rem;
+            }
+
+            .remove-item {
+                padding: 0.3rem 0.6rem;
+                font-size: 0.7rem;
+            }
+
+            .cart-footer {
+                padding: 1rem;
+            }
+
+            .cart-total {
+                font-size: 1rem;
+            }
+
+            .checkout-btn {
+                padding: 0.7rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Ландшафтная ориентация на мобильных */
+        @media (max-width: 768px) and (orientation: landscape) {
+            .hero {
+                padding: 2rem 0;
+            }
+
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+
+            .hero p {
+                font-size: 0.9rem;
+            }
+
+            .features,
+            .catalog,
+            .about,
+            .contact {
+                padding: 2rem 0;
+            }
+
+            .cart-content {
+                max-height: 85vh;
+            }
+
+            .cart-items {
+                max-height: 40vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="#" class="logo">🌸 Цветочный магазин</a>
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                    ☰
+                </button>
+                <nav class="nav" id="mobileNav">
+                    <a href="#home" onclick="closeMobileMenu()">Главная</a>
+                    <a href="#catalog" onclick="closeMobileMenu()">Каталог</a>
+                    <a href="#about" onclick="closeMobileMenu()">О нас</a>
+                    <a href="#contact" onclick="closeMobileMenu()">Контакты</a>
+                </nav>
+                <button class="cart-button" onclick="toggleCart()">
+                    🛒 <span class="cart-count">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <section id="home" class="hero">
+        <div class="container">
+            <h1>Красота в каждом цветке</h1>
+            <p>Создаем неповторимые букеты и выращиваем здоровые растения. Доставляем радость и красоту прямо к вашей двери.</p>
+            <a href="#catalog" class="cta-button">Смотреть каталог →</a>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="container">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⭐</div>
+                    <h3 class="feature-title">Качество</h3>
+                    <p class="feature-description">Только свежие цветы от проверенных поставщиков</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🚚</div>
+                    <h3 class="feature-title">Доставка</h3>
+                    <p class="feature-description">Быстрая доставка по всей Москве в течение дня</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h3 class="feature-title">Гарантия</h3>
+                    <p class="feature-description">100% гарантия свежести и качества наших цветов</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">❤️</div>
+                    <h3 class="feature-title">С любовью</h3>
+                    <p class="feature-description">Каждый букет создается с особой заботой и вниманием</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="catalog" class="catalog">
+        <div class="container">
+            <h2 class="section-title">Популярные товары</h2>
+            <div class="products-grid">
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=400" alt="Роза красная" class="product-image">
+                    <div class="product-content">
+                        <h3 class="product-name">Роза красная</h3>
+                        <p class="product-description">Красивый букет из 11 красных роз</p>
+                        <div class="product-price">2 500 ₽</div>
+                        <button class="add-to-cart">В корзину</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1520763185298-1b434c919102?w=400" alt="Тюльпаны разноцветные" class="product-image">
+                    <div class="product-content">
+                        <h3 class="product-name">Тюльпаны разноцветные</h3>
+                        <p class="product-description">Яркий букет из разноцветных тюльпанов</p>
+                        <div class="product-price">1 800 ₽</div>
+                        <button class="add-to-cart">В корзину</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=400" alt="Орхидея фаленопсис" class="product-image">
+                    <div class="product-content">
+                        <h3 class="product-name">Орхидея фаленопсис</h3>
+                        <p class="product-description">Элегантная белая орхидея в горшке</p>
+                        <div class="product-price">3 500 ₽</div>
+                        <button class="add-to-cart">В корзину</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400" alt="Фикус Бенджамина" class="product-image">
+                    <div class="product-content">
+                        <h3 class="product-name">Фикус Бенджамина</h3>
+                        <p class="product-description">Комнатное растение для дома и офиса</p>
+                        <div class="product-price">2 200 ₽</div>
+                        <button class="add-to-cart">В корзину</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=400" alt="Пионы розовые" class="product-image">
+                    <div class="product-content">
+                        <h3 class="product-name">Пионы розовые</h3>
+                        <p class="product-description">Роскошный букет из розовых пионов</p>
+                        <div class="product-price">3 200 ₽</div>
+                        <button class="add-to-cart">В корзину</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400" alt="Суккуленты микс" class="product-image">
+                    <div class="product-content">
+                        <h3 class="product-name">Суккуленты микс</h3>
+                        <p class="product-description">Набор из 3 суккулентов в горшочках</p>
+                        <div class="product-price">1 200 ₽</div>
+                        <button class="add-to-cart">В корзину</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <div class="container">
+            <h2 class="section-title">О нашем магазине</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <p>Добро пожаловать в наш цветочный магазин! Мы — команда профессионалов, которые уже более 10 лет занимаются созданием красивых букетов и выращиванием здоровых комнатных растений.</p>
+                    <p>Наша миссия — приносить радость и красоту в каждый дом. Мы тщательно отбираем только самые свежие цветы от проверенных поставщиков и создаем уникальные композиции для любого повода.</p>
+                    <p>Каждый наш букет создается с особой заботой и вниманием к деталям. Мы понимаем, что цветы — это не просто подарок, это способ выразить свои чувства и сделать день особенным.</p>
+                </div>
+                <div class="about-features">
+                    <div class="about-feature">
+                        <div class="feature-icon">🌹</div>
+                        <h3>Свежесть</h3>
+                        <p>Только свежие цветы от проверенных поставщиков</p>
+                    </div>
+                    <div class="about-feature">
+                        <div class="feature-icon">🚚</div>
+                        <h3>Доставка</h3>
+                        <p>Быстрая доставка по всей Москве в течение дня</p>
+                    </div>
+                    <div class="about-feature">
+                        <div class="feature-icon">🎨</div>
+                        <h3>Индивидуальный подход</h3>
+                        <p>Создаем уникальные композиции с учетом ваших пожеланий</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact">
+        <div class="container">
+            <h2 class="section-title">Свяжитесь с нами</h2>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h3>Контактная информация</h3>
+                    <div class="contact-item">
+                        <span class="contact-icon">📞</span>
+                        <span>+7 (999) 123-45-67</span>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">✉️</span>
+                        <span>info@flowershop.ru</span>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">📍</span>
+                        <span>ул. Цветочная, 123, Москва</span>
+                    </div>
+                    <div class="contact-item">
+                        <span class="contact-icon">🕒</span>
+                        <span>Пн-Вс: 9:00 - 21:00</span>
+                    </div>
+                </div>
+                <div class="contact-form">
+                    <h3>Напишите нам</h3>
+                    <form>
+                        <div class="form-group">
+                            <label>Имя *</label>
+                            <input type="text" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email *</label>
+                            <input type="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Телефон</label>
+                            <input type="tel">
+                        </div>
+                        <div class="form-group">
+                            <label>Сообщение *</label>
+                            <textarea required></textarea>
+                        </div>
+                        <button type="submit" class="submit-button">Отправить сообщение</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>О нас</h3>
+                    <p>Мы создаем красоту уже более 10 лет. Наши букеты и растения приносят радость в каждый дом.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Контакты</h3>
+                    <p>📞 +7 (999) 123-45-67</p>
+                    <p>✉️ info@flowershop.ru</p>
+                    <p>📍 ул. Цветочная, 123, Москва</p>
+                    <p>🕒 Пн-Вс: 9:00 - 21:00</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Каталог</h3>
+                    <p>🌹 Букеты роз</p>
+                    <p>🌻 Сезонные цветы</p>
+                    <p>🌱 Комнатные растения</p>
+                    <p>🎁 Подарочные наборы</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Цветочный магазин. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Модальное окно корзины -->
+    <div id="cartModal" class="cart-modal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h2 class="cart-title">Корзина</h2>
+                <button class="close-cart" onclick="toggleCart()">×</button>
+            </div>
+            <div class="cart-items" id="cartItems">
+                <!-- Товары корзины будут добавлены здесь -->
+            </div>
+            <div class="cart-footer">
+                <div class="cart-total">
+                    <span>Итого:</span>
+                    <span id="cartTotal">0 ₽</span>
+                </div>
+                <button class="checkout-btn" onclick="checkout()">Оформить заказ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Глобальная корзина
+        let cart = [];
+        let cartCount = 0;
+
+        // Данные товаров
+        const products = [
+            {
+                id: 1,
+                name: "Роза красная",
+                price: 2500,
+                image: "https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=400",
+                description: "Красивый букет из 11 красных роз"
+            },
+            {
+                id: 2,
+                name: "Тюльпаны разноцветные",
+                price: 1800,
+                image: "https://images.unsplash.com/photo-1520763185298-1b434c919102?w=400",
+                description: "Яркий букет из разноцветных тюльпанов"
+            },
+            {
+                id: 3,
+                name: "Орхидея фаленопсис",
+                price: 3500,
+                image: "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=400",
+                description: "Элегантная белая орхидея в горшке"
+            },
+            {
+                id: 4,
+                name: "Фикус Бенджамина",
+                price: 2200,
+                image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400",
+                description: "Комнатное растение для дома и офиса"
+            },
+            {
+                id: 5,
+                name: "Пионы розовые",
+                price: 3200,
+                image: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=400",
+                description: "Роскошный букет из розовых пионов"
+            },
+            {
+                id: 6,
+                name: "Суккуленты микс",
+                price: 1200,
+                image: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400",
+                description: "Набор из 3 суккулентов в горшочках"
+            }
+        ];
+
+        // Функция добавления товара в корзину
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    ...product,
+                    quantity: 1
+                });
+            }
+            
+            updateCartUI();
+            updateCartCount();
+        }
+
+        // Функция обновления количества товара
+        function updateQuantity(productId, newQuantity) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                if (newQuantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    item.quantity = newQuantity;
+                    updateCartUI();
+                    updateCartCount();
+                }
+            }
+        }
+
+        // Функция удаления товара из корзины
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartUI();
+            updateCartCount();
+        }
+
+        // Функция обновления UI корзины
+        function updateCartUI() {
+            const cartItems = document.getElementById('cartItems');
+            const cartTotal = document.getElementById('cartTotal');
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="empty-cart">
+                        <h3>Корзина пуста</h3>
+                        <p>Добавьте товары в корзину</p>
+                    </div>
+                `;
+                cartTotal.textContent = '0 ₽';
+                return;
+            }
+
+            cartItems.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <img src="${item.image}" alt="${item.name}" class="cart-item-image">
+                    <div class="cart-item-details">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-price">${item.price.toLocaleString()} ₽</div>
+                    </div>
+                    <div class="cart-item-controls">
+                        <button class="quantity-btn" onclick="updateQuantity(${item.id}, ${item.quantity - 1})">-</button>
+                        <input type="number" class="quantity-input" value="${item.quantity}" min="1" onchange="updateQuantity(${item.id}, parseInt(this.value))">
+                        <button class="quantity-btn" onclick="updateQuantity(${item.id}, ${item.quantity + 1})">+</button>
+                        <button class="remove-item" onclick="removeFromCart(${item.id})">Удалить</button>
+                    </div>
+                </div>
+            `).join('');
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            cartTotal.textContent = `${total.toLocaleString()} ₽`;
+        }
+
+        // Функция обновления счетчика корзины
+        function updateCartCount() {
+            cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.querySelector('.cart-count').textContent = cartCount;
+        }
+
+        // Функция открытия/закрытия корзины
+        function toggleCart() {
+            const modal = document.getElementById('cartModal');
+            modal.classList.toggle('active');
+        }
+
+        // Функции для мобильного меню
+        function toggleMobileMenu() {
+            const nav = document.getElementById('mobileNav');
+            nav.classList.toggle('active');
+        }
+
+        function closeMobileMenu() {
+            const nav = document.getElementById('mobileNav');
+            nav.classList.remove('active');
+        }
+
+        // Функция оформления заказа
+        function checkout() {
+            if (cart.length === 0) {
+                alert('Корзина пуста!');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            alert(`Заказ на сумму ${total.toLocaleString()} ₽ успешно оформлен! Спасибо за покупку!`);
+            
+            cart = [];
+            updateCartUI();
+            updateCartCount();
+            toggleCart();
+        }
+
+        // Обработчики для кнопок "В корзину"
+        document.querySelectorAll('.add-to-cart').forEach((button, index) => {
+            button.addEventListener('click', function() {
+                const productId = index + 1; // Соответствует ID товара
+                addToCart(productId);
+                
+                // Визуальная обратная связь
+                this.textContent = 'Добавлено!';
+                this.style.background = '#27ae60';
+                setTimeout(() => {
+                    this.textContent = 'В корзину';
+                    this.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+                }, 2000);
+            });
+        });
+
+        // Плавная прокрутка для якорных ссылок
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Обработка формы обратной связи
+        const contactForm = document.querySelector('.contact-form form');
+        if (contactForm) {
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const submitButton = this.querySelector('.submit-button');
+                const originalText = submitButton.textContent;
+                
+                submitButton.textContent = 'Отправляем...';
+                submitButton.disabled = true;
+                
+                // Имитация отправки формы
+                setTimeout(() => {
+                    alert('Сообщение отправлено! Мы свяжемся с вами в ближайшее время.');
+                    this.reset();
+                    submitButton.textContent = originalText;
+                    submitButton.disabled = false;
+                }, 2000);
+            });
+        }
+
+        // Закрытие корзины при клике вне модального окна
+        document.getElementById('cartModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                toggleCart();
+            }
+        });
+
+        // Закрытие корзины по клавише Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const modal = document.getElementById('cartModal');
+                const nav = document.getElementById('mobileNav');
+                if (modal.classList.contains('active')) {
+                    toggleCart();
+                }
+                if (nav.classList.contains('active')) {
+                    closeMobileMenu();
+                }
+            }
+        });
+
+        // Закрытие мобильного меню при клике вне его
+        document.addEventListener('click', function(e) {
+            const nav = document.getElementById('mobileNav');
+            const menuBtn = document.querySelector('.mobile-menu-btn');
+            
+            if (nav.classList.contains('active') && 
+                !nav.contains(e.target) && 
+                !menuBtn.contains(e.target)) {
+                closeMobileMenu();
+            }
+        });
+    </script>
+</body>
+</html>
